@@ -114,3 +114,88 @@
   </nav>
 </body>
 </html>
+  <section id="pack-view" style="display:none; margin:16px 14px; background:#fff; border-radius:16px; padding:16px; box-shadow:0 4px 14px rgba(76,29,149,0.08);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="width:26px; height:26px; border-radius:50%; background:#6d28d9; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:13px;">1</span>
+        <strong id="pack-title" style="font-size:17px; color:#1e1b4b;">Select Recharge</strong>
+      </div>
+      <button type="button" id="pack-back" style="border:none; background:#ede9fe; color:#5b21b6; padding:6px 10px; border-radius:8px; font-weight:700; cursor:pointer;">বন্ধ করুন</button>
+    </div>
+
+    <div id="pack-list" style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;"></div>
+
+    <div id="uid-box" style="display:none; margin-top:16px; padding-top:14px; border-top:1.5px dashed #ddd6fe;">
+      <div id="picked-pack" style="font-weight:800; color:#5b21b6; margin-bottom:8px;"></div>
+      <input type="text" id="uid-input" placeholder="এখানে গেমের UID লিখুন" style="width:100%; padding:11px 12px; border:1.5px solid #c4b5fd; border-radius:10px; font-size:14px; margin-bottom:10px;" />
+      <button type="button" id="buy-btn" style="width:100%; padding:12px; border:none; border-radius:10px; background:#6d28d9; color:#fff; font-weight:800; font-size:14px; cursor:pointer;">Buy Now</button>
+      <div id="nagad-result" style="display:none; margin-top:12px; padding:12px; border-radius:12px; background:#f5f3ff; border:1.5px solid #8b5cf6; color:#3b0764; font-weight:800; font-size:13px;"></div>
+    </div>
+  </section>
+
+  <script src="./packs.js"></script>
+  <script>
+    const packView = document.getElementById("pack-view");
+    const packTitle = document.getElementById("pack-title");
+    const packList = document.getElementById("pack-list");
+    const uidBox = document.getElementById("uid-box");
+    const pickedPack = document.getElementById("picked-pack");
+    const uidInput = document.getElementById("uid-input");
+    const nagadResult = document.getElementById("nagad-result");
+    let selectedPack = null;
+
+    document.querySelectorAll(".box[data-box]").forEach((box) => {
+      box.addEventListener("click", () => {
+        const key = box.dataset.box;
+        const items = (window.BDCT_PACKS && window.BDCT_PACKS[key]) || [];
+        selectedPack = null;
+        uidBox.style.display = "none";
+        nagadResult.style.display = "none";
+        uidInput.value = "";
+
+        packTitle.textContent = key === "uid" ? "Select Recharge (UID TOPUP)" : "Select Recharge (WEEKLY / MONTHLY)";
+        packList.innerHTML = items.map((item, idx) => `
+          <button type="button" class="pack-btn" data-idx="${idx}" style="border:1.5px solid #e2e8f0; border-radius:12px; padding:14px 10px; text-align:center; background:#fff; cursor:pointer;">
+            <div style="font-weight:800; font-size:14px; color:#1e1b4b;">${item.name}</div>
+            <div style="font-weight:900; font-size:14px; color:#6d28d9; margin-top:4px;">${item.price}</div>
+          </button>
+        `).join("");
+
+        packList.querySelectorAll(".pack-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedPack = items[Number(btn.dataset.idx)];
+            packList.querySelectorAll(".pack-btn").forEach((b) => {
+              b.style.borderColor = "#e2e8f0";
+              b.style.background = "#fff";
+            });
+            btn.style.borderColor = "#6d28d9";
+            btn.style.background = "#f5f3ff";
+            pickedPack.textContent = `সিলেক্টেড: ${selectedPack.name} — ${selectedPack.price}`;
+            nagadResult.style.display = "none";
+            uidBox.style.display = "block";
+            uidBox.scrollIntoView({ behavior: "smooth" });
+          });
+        });
+
+        packView.style.display = "block";
+        packView.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("buy-btn").addEventListener("click", () => {
+      const uid = uidInput.value.trim();
+      if (!selectedPack) return;
+      if (!uid) {
+        alert("আগে UID লিখুন!");
+        uidInput.focus();
+        return;
+      }
+      nagadResult.style.display = "block";
+      nagadResult.innerHTML = `UID: ${uid}<br>প্যাক: ${selectedPack.name} (${selectedPack.price})<br>Nagad Number: 01787322043`;
+      nagadResult.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("pack-back").addEventListener("click", () => {
+      packView.style.display = "none";
+    });
+  </script>
