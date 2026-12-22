@@ -60,11 +60,58 @@
 
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; justify-content: space-around;
-      padding: 10px 0; box-shadow: 0 -2px 12px rgba(0,0,0,0.08); font-size: 11px; font-weight: 700; color: #64748b;
+      padding: 10px 0; box-shadow: 0 -2px 12px rgba(0,0,0,0.08); font-size: 11px; font-weight: 700; color: #64748b; z-index: 40;
     }
     .bottom-nav div { text-align: center; cursor: pointer; }
     .bottom-nav i { display: block; font-size: 18px; margin-bottom: 2px; }
     .bottom-nav .active { color: #7c3aed; }
+
+    /* Auth Modal (Register / Sign In) */
+    .auth-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 10, 30, 0.72);
+      z-index: 250; overflow-y: auto; padding: 16px;
+    }
+    .auth-modal {
+      max-width: 400px; margin: 36px auto; background: #fff; border-radius: 16px;
+      overflow: hidden; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+    }
+    .auth-head {
+      background: linear-gradient(90deg, #5b21b6, #7c3aed); color: #fff; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .auth-close {
+      background: rgba(255,255,255,0.18); color: #fff; border: none; width: 30px; height: 30px;
+      border-radius: 8px; font-size: 18px; font-weight: 800; cursor: pointer;
+    }
+    .auth-tabs { display: flex; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+    .auth-tab {
+      flex: 1; border: none; background: transparent; padding: 12px; font-weight: 800;
+      font-size: 13px; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent;
+    }
+    .auth-tab.active { color: #6d28d9; border-bottom-color: #6d28d9; background: #fff; }
+    .auth-body { padding: 16px; }
+    .auth-note {
+      background: #f5f3ff; border: 1px solid #ddd6fe; color: #4c1d95; padding: 10px 12px;
+      border-radius: 10px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
+    }
+    .auth-field { margin-bottom: 12px; }
+    .auth-field label { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 5px; }
+    .auth-field input {
+      width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; outline: none;
+    }
+    .auth-field input:focus { border-color: #6d28d9; }
+    .auth-submit {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: #6d28d9; color: #fff; font-weight: 900; font-size: 14px; cursor: pointer;
+    }
+    .auth-error { color: #be123c; font-size: 12px; font-weight: 700; margin-bottom: 10px; display: none; }
+    .account-box { text-align: center; padding: 6px 0; }
+    .account-info { background: #f5f3ff; padding: 12px; border-radius: 12px; margin-bottom: 12px; font-size: 13px; font-weight: 700; color: #3b0764; }
+    .logout-btn {
+      width: 100%; padding: 11px; border: none; border-radius: 10px;
+      background: #e11d48; color: #fff; font-weight: 800; cursor: pointer;
+    }
 
     /* Payment Modal (Nagad Gateway Style) */
     .pay-backdrop {
@@ -160,9 +207,9 @@
   </div>
 
   <nav class="bottom-nav">
-    <div class="active"><i class="fas fa-home"></i>Home</div>
-    <div><i class="fas fa-th-large"></i>TopUp</div>
-    <div><i class="fas fa-user"></i>Login</div>
+    <div class="active" id="nav-home"><i class="fas fa-home"></i>Home</div>
+    <div id="nav-topup"><i class="fas fa-th-large"></i>TopUp</div>
+    <div id="nav-login"><i class="fas fa-user"></i><span id="nav-login-label">Login</span></div>
   </nav>
 
   <section id="pack-view" style="display:none; margin:16px 14px; background:#fff; border-radius:16px; padding:16px; box-shadow:0 4px 14px rgba(76,29,149,0.08);">
@@ -183,6 +230,57 @@
       <div id="nagad-result" style="display:none; margin-top:12px; padding:12px; border-radius:12px; background:#f5f3ff; border:1.5px solid #8b5cf6; color:#3b0764; font-weight:800; font-size:13px;"></div>
     </div>
   </section>
+
+  <!-- Auth Modal (Register & Sign In) -->
+  <div class="auth-backdrop" id="auth-backdrop" role="dialog" aria-modal="true">
+    <div class="auth-modal">
+      <div class="auth-head">
+        <strong id="auth-head-title">অ্যাকাউন্ট</strong>
+        <button type="button" class="auth-close" id="auth-close">&times;</button>
+      </div>
+      <div class="auth-tabs" id="auth-tabs">
+        <button type="button" class="auth-tab active" data-tab="register">রেজিস্ট্রেশন</button>
+        <button type="button" class="auth-tab" data-tab="login">সাইন ইন</button>
+      </div>
+      <div class="auth-body">
+        <div class="auth-note" id="auth-note">অর্ডার সম্পন্ন করতে আগে অ্যাকাউন্ট রেজিস্ট্রেশন করুন।</div>
+        <div class="auth-error" id="auth-error"></div>
+
+        <form id="register-form">
+          <div class="auth-field">
+            <label for="reg-name">নাম</label>
+            <input type="text" id="reg-name" placeholder="আপনার নাম লিখুন" required />
+          </div>
+          <div class="auth-field">
+            <label for="reg-phone">মোবাইল নম্বর</label>
+            <input type="tel" id="reg-phone" placeholder="01XXXXXXXXX" required />
+          </div>
+          <div class="auth-field">
+            <label for="reg-pass">পাসওয়ার্ড</label>
+            <input type="password" id="reg-pass" placeholder="কমপক্ষে ৪ অক্ষর" required />
+          </div>
+          <button type="submit" class="auth-submit">রেজিস্ট্রেশন ও পেমেন্টে যান</button>
+        </form>
+
+        <form id="login-form" style="display:none;">
+          <div class="auth-field">
+            <label for="login-phone">মোবাইল নম্বর</label>
+            <input type="tel" id="login-phone" placeholder="01XXXXXXXXX" required />
+          </div>
+          <div class="auth-field">
+            <label for="login-pass">পাসওয়ার্ড</label>
+            <input type="password" id="login-pass" placeholder="পাসওয়ার্ড লিখুন" required />
+          </div>
+          <button type="submit" class="auth-submit">সাইন ইন</button>
+        </form>
+
+        <div class="account-box" id="account-box" style="display:none;">
+          <div class="account-info" id="account-info"></div>
+          <button type="button" class="logout-btn" id="logout-btn">লগআউট করুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Nagad Payment Interface Modal -->
   <div class="pay-backdrop" id="pay-backdrop" role="dialog" aria-modal="true">
@@ -227,6 +325,11 @@
   <script src="./packs.js"></script>
   <script>
     const NAGAD_NUMBER = "01787322043";
+    const USERS_KEY = "bdct_users_v1";
+    const SESSION_KEY = "bdct_session_v1";
+
+    const headerLoginBtn = document.getElementById("header-login-btn");
+    const navLoginLabel = document.getElementById("nav-login-label");
     const packView = document.getElementById("pack-view");
     const packTitle = document.getElementById("pack-title");
     const packList = document.getElementById("pack-list");
@@ -234,6 +337,18 @@
     const pickedPack = document.getElementById("picked-pack");
     const uidInput = document.getElementById("uid-input");
     const nagadResult = document.getElementById("nagad-result");
+
+    const authBackdrop = document.getElementById("auth-backdrop");
+    const authClose = document.getElementById("auth-close");
+    const authTabs = document.getElementById("auth-tabs");
+    const authHeadTitle = document.getElementById("auth-head-title");
+    const authNote = document.getElementById("auth-note");
+    const authError = document.getElementById("auth-error");
+    const registerForm = document.getElementById("register-form");
+    const loginForm = document.getElementById("login-form");
+    const accountBox = document.getElementById("account-box");
+    const accountInfo = document.getElementById("account-info");
+    const logoutBtn = document.getElementById("logout-btn");
 
     const payBackdrop = document.getElementById("pay-backdrop");
     const payClose = document.getElementById("pay-close");
@@ -247,6 +362,76 @@
 
     let selectedPack = null;
     let currentUid = "";
+    let pendingPaymentAfterAuth = false;
+
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); } catch (_) { return []; }
+    }
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (_) { return null; }
+    }
+    function setSession(user) {
+      if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+      else localStorage.removeItem(SESSION_KEY);
+      syncAuthUI();
+    }
+
+    function syncAuthUI() {
+      const user = getSession();
+      if (user) {
+        headerLoginBtn.textContent = user.name.split(" ")[0] || "Account";
+        navLoginLabel.textContent = "Account";
+      } else {
+        headerLoginBtn.textContent = "Login";
+        navLoginLabel.textContent = "Login";
+      }
+    }
+
+    function switchAuthTab(tab) {
+      authError.style.display = "none";
+      authError.textContent = "";
+      authTabs.querySelectorAll(".auth-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      registerForm.style.display = tab === "register" ? "block" : "none";
+      loginForm.style.display = tab === "login" ? "block" : "none";
+      accountBox.style.display = "none";
+      authTabs.style.display = "flex";
+      authHeadTitle.textContent = tab === "register" ? "অ্যাকাউন্ট রেজিস্ট্রেশন" : "সাইন ইন";
+    }
+
+    function openAuthModal(options = {}) {
+      const { defaultTab = "register", forPayment = false } = options;
+      pendingPaymentAfterAuth = forPayment;
+      const user = getSession();
+
+      if (user && !forPayment) {
+        authHeadTitle.textContent = "আমার অ্যাকাউন্ট";
+        authNote.textContent = "আপনি সাইন ইন অবস্থায় আছেন।";
+        authTabs.style.display = "none";
+        registerForm.style.display = "none";
+        loginForm.style.display = "none";
+        accountBox.style.display = "block";
+        accountInfo.innerHTML = `নাম: <strong>${user.name}</strong><br>মোবাইল: <strong>${user.phone}</strong>`;
+      } else {
+        authNote.textContent = forPayment
+          ? "আগে অ্যাকাউন্ট রেজিস্ট্রেশন করুন—তারপর পেমেন্ট পেজ খুলবে।"
+          : "অ্যাকাউন্টে সাইন ইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন।";
+        switchAuthTab(defaultTab);
+      }
+
+      authBackdrop.style.display = "block";
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeAuthModal() {
+      authBackdrop.style.display = "none";
+      pendingPaymentAfterAuth = false;
+      if (payBackdrop.style.display !== "block") document.body.style.overflow = "";
+    }
 
     function extractPriceNumber(priceStr) {
       const cleaned = String(priceStr || "").replace(/[^\d]/g, "");
@@ -272,6 +457,86 @@
       document.body.removeChild(ta);
       if (onDone) onDone();
     }
+
+    function openPaymentModal() {
+      if (!selectedPack || !currentUid) return;
+      const numericPrice = extractPriceNumber(selectedPack.price);
+      payAmount.textContent = `৳ ${numericPrice}`;
+      payAmountInline.textContent = numericPrice;
+      payPackInfo.textContent = `${selectedPack.name} • UID: ${currentUid}`;
+      trxInput.value = "";
+      payStatus.style.display = "none";
+      payStatus.innerHTML = "";
+      payBackdrop.style.display = "block";
+      document.body.style.overflow = "hidden";
+    }
+
+    headerLoginBtn.addEventListener("click", () => openAuthModal({ defaultTab: "login", forPayment: false }));
+    document.getElementById("nav-login").addEventListener("click", () => openAuthModal({ defaultTab: "login", forPayment: false }));
+    document.getElementById("nav-home").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    document.getElementById("nav-topup").addEventListener("click", () => {
+      document.querySelector(".section-title").scrollIntoView({ behavior: "smooth" });
+    });
+
+    authClose.addEventListener("click", closeAuthModal);
+    authBackdrop.addEventListener("click", (e) => { if (e.target === authBackdrop) closeAuthModal(); });
+    authTabs.querySelectorAll(".auth-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchAuthTab(btn.dataset.tab));
+    });
+
+    registerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const phone = document.getElementById("reg-phone").value.trim();
+      const pass = document.getElementById("reg-pass").value;
+
+      if (pass.length < 4) {
+        authError.textContent = "পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।";
+        authError.style.display = "block";
+        return;
+      }
+
+      const users = getUsers();
+      const existing = users.find((u) => u.phone === phone);
+      if (existing) {
+        authError.textContent = "এই নম্বরে ইতিমধ্যে অ্যাকাউন্ট আছে। সাইন ইন ট্যাবে যান।";
+        authError.style.display = "block";
+        return;
+      }
+
+      const newUser = { name, phone, pass };
+      users.push(newUser);
+      saveUsers(users);
+      setSession({ name, phone });
+
+      const shouldOpenPay = pendingPaymentAfterAuth;
+      closeAuthModal();
+      if (shouldOpenPay) openPaymentModal();
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const phone = document.getElementById("login-phone").value.trim();
+      const pass = document.getElementById("login-pass").value;
+      const users = getUsers();
+      const found = users.find((u) => u.phone === phone && u.pass === pass);
+
+      if (!found) {
+        authError.textContent = "ভুল নম্বর বা পাসওয়ার্ড।";
+        authError.style.display = "block";
+        return;
+      }
+
+      setSession({ name: found.name, phone: found.phone });
+      const shouldOpenPay = pendingPaymentAfterAuth;
+      closeAuthModal();
+      if (shouldOpenPay) openPaymentModal();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      setSession(null);
+      closeAuthModal();
+    });
 
     document.querySelectorAll(".box[data-box]").forEach((box) => {
       box.addEventListener("click", () => {
@@ -320,16 +585,13 @@
         return;
       }
       currentUid = uid;
-      const numericPrice = extractPriceNumber(selectedPack.price);
 
-      payAmount.textContent = `৳ ${numericPrice}`;
-      payAmountInline.textContent = numericPrice;
-      payPackInfo.textContent = `${selectedPack.name} • UID: ${uid}`;
-      trxInput.value = "";
-      payStatus.style.display = "none";
-      payStatus.innerHTML = "";
-      payBackdrop.style.display = "block";
-      document.body.style.overflow = "hidden";
+      if (!getSession()) {
+        openAuthModal({ defaultTab: "register", forPayment: true });
+        return;
+      }
+
+      openPaymentModal();
     });
 
     payClose.addEventListener("click", () => {
@@ -359,8 +621,9 @@
         trxInput.focus();
         return;
       }
+      const user = getSession();
       const numericPrice = extractPriceNumber(selectedPack && selectedPack.price);
-      const summaryText = `BD Carding Top Up\nUID: ${currentUid}\nPack: ${selectedPack.name}\nAmount: ${numericPrice} BDT\nNagad: ${NAGAD_NUMBER}\nTrxID: ${trx}`;
+      const summaryText = `BD Carding Top Up\nUser: ${user ? user.name + " (" + user.phone + ")" : "Guest"}\nUID: ${currentUid}\nPack: ${selectedPack.name}\nAmount: ${numericPrice} BDT\nNagad: ${NAGAD_NUMBER}\nTrxID: ${trx}`;
 
       payStatus.style.display = "block";
       payStatus.innerHTML = `
@@ -380,6 +643,8 @@
     document.getElementById("pack-back").addEventListener("click", () => {
       packView.style.display = "none";
     });
+
+    syncAuthUI();
   </script>
 </body>
 </html>
