@@ -18,12 +18,13 @@ window.BDCT_PACKS = {
     { name: "31,000 💎", price: "৫,১০০৳" }
   ],
   membership: [
-    { name: "WEEKLY", price: "১৫৮৳" },
-    { name: "2X WEEKLY", price: "৩১৫৳" },
-    { name: "3X WEEKLY", price: "৪৭৮৳" },
-    { name: "MONTHLY", price: "৭৯০৳" },
-    { name: "2X MONTHLY", price: "১,৫৮০৳" },
-    { name: "1X WEEKLY+1X MONTHLY", price: "৯৫০৳" },
-    { name: "3X WEEKLY+1X MONTHLY", price: "১,২৭০৳" }
+    { name: "WEEKLY", price: "১১০৳" },
+    { name: "2X WEEKLY", price: "২২০৳" },
+    { name: "3X WEEKLY", price: "৩৩০৳" },
+    { name: "MONTHLY", price: "৪৪০৳" },
+    { name: "2X MONTHLY", price: "৮৮০৳" },
+    { name: "3X MONTHLY", price: "১,৩২০৳" },
+    { name: "1X WEEKLY+1X MONTHLY", price: "৫৫০৳" },
+    { name: "3X WEEKLY+1X MONTHLY", price: "৭৭০৳" }
   ]
 };
