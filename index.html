@@ -134,9 +134,9 @@
     }
     .pay-amount-bar {
       background: #fff; padding: 12px 14px; font-size: 18px; font-weight: 900; color: #1e1b4b;
-      border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .pay-amount-pack { font-size: 12px; font-weight: 700; color: #6d28d9; text-align: right; }
+    .pay-amount-pack { font-size: 12.5px; font-weight: 800; color: #6d28d9; text-align: right; }
     .pay-card {
       margin: 12px; background: #e11d48; color: #fff; border-radius: 14px; padding: 16px 14px;
     }
@@ -309,6 +309,7 @@
             এই নম্বরে টাকা পাঠানঃ <strong id="nagad-num-text">01787322043</strong><br />
             <button type="button" class="copy-pill" id="copy-nagad-btn"><i class="far fa-copy"></i> কপি</button>
           </li>
+          <li>প্যাক / ডায়মন্ডঃ <strong id="pay-diamond-inline">-</strong></li>
           <li>টাকার পরিমাণঃ <strong id="pay-amount-inline">0</strong></li>
           <li>নিশ্চিত করে এখন আপনার NAGAD মোবাইল মেনু PIN লিখুন।</li>
           <li>টাকা পাঠান এবং ট্রানজেকশন আইডি কপি করুন।</li>
@@ -353,6 +354,7 @@
     const payBackdrop = document.getElementById("pay-backdrop");
     const payClose = document.getElementById("pay-close");
     const payAmount = document.getElementById("pay-amount");
+    const payDiamondInline = document.getElementById("pay-diamond-inline");
     const payAmountInline = document.getElementById("pay-amount-inline");
     const payPackInfo = document.getElementById("pay-pack-info");
     const trxInput = document.getElementById("trx-input");
@@ -361,6 +363,7 @@
     const payStatus = document.getElementById("pay-status");
 
     let selectedPack = null;
+    let selectedPriceText = "";
     let currentUid = "";
     let pendingPaymentAfterAuth = false;
 
@@ -433,9 +436,21 @@
       if (payBackdrop.style.display !== "block") document.body.style.overflow = "";
     }
 
-    function extractPriceNumber(priceStr) {
-      const cleaned = String(priceStr || "").replace(/[^\d]/g, "");
-      return cleaned || "0";
+    function toEnglishDigits(str) {
+      const bnDigits = {
+        "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4",
+        "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9"
+      };
+      return String(str ?? "").replace(/[০-৯]/g, (d) => bnDigits[d]);
+    }
+
+    function extractPriceNumber(priceInput) {
+      const raw = typeof priceInput === "object" && priceInput !== null
+        ? (priceInput.price ?? priceInput.amount ?? priceInput.bdt ?? priceInput.taka ?? priceInput.cost ?? priceInput.rate ?? "")
+        : priceInput;
+      const normalized = toEnglishDigits(raw).replace(/,/g, "");
+      const match = normalized.match(/\d+(?:\.\d+)?/);
+      return match ? String(Math.round(Number(match[0]))) : "";
     }
 
     function copyText(text, onDone) {
@@ -458,12 +473,23 @@
       if (onDone) onDone();
     }
 
+    function getResolvedAmount() {
+      const numFromPack = extractPriceNumber(selectedPack);
+      if (numFromPack) return numFromPack;
+      const numFromText = extractPriceNumber(selectedPriceText);
+      if (numFromText) return numFromText;
+      return selectedPriceText || "0";
+    }
+
     function openPaymentModal() {
       if (!selectedPack || !currentUid) return;
-      const numericPrice = extractPriceNumber(selectedPack.price);
-      payAmount.textContent = `৳ ${numericPrice}`;
-      payAmountInline.textContent = numericPrice;
-      payPackInfo.textContent = `${selectedPack.name} • UID: ${currentUid}`;
+      const amount = getResolvedAmount();
+      const packName = selectedPack.name || "Pack";
+
+      payAmount.textContent = `৳ ${amount}`;
+      payDiamondInline.textContent = packName;
+      payAmountInline.textContent = amount;
+      payPackInfo.textContent = `${packName} • UID: ${currentUid}`;
       trxInput.value = "";
       payStatus.style.display = "none";
       payStatus.innerHTML = "";
@@ -543,6 +569,7 @@
         const key = box.dataset.box;
         const items = (window.BDCT_PACKS && window.BDCT_PACKS[key]) || [];
         selectedPack = null;
+        selectedPriceText = "";
         uidBox.style.display = "none";
         nagadResult.style.display = "none";
         uidInput.value = "";
@@ -551,20 +578,22 @@
         packList.innerHTML = items.map((item, idx) => `
           <button type="button" class="pack-btn" data-idx="${idx}" style="border:1.5px solid #e2e8f0; border-radius:12px; padding:14px 10px; text-align:center; background:#fff; cursor:pointer;">
             <div style="font-weight:800; font-size:14px; color:#1e1b4b;">${item.name}</div>
-            <div style="font-weight:900; font-size:14px; color:#6d28d9; margin-top:4px;">${item.price}</div>
+            <div class="pack-price-text" style="font-weight:900; font-size:14px; color:#6d28d9; margin-top:4px;">${item.price}</div>
           </button>
         `).join("");
 
         packList.querySelectorAll(".pack-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             selectedPack = items[Number(btn.dataset.idx)];
+            const priceEl = btn.querySelector(".pack-price-text");
+            selectedPriceText = (priceEl ? priceEl.textContent : (selectedPack && selectedPack.price) || "").trim();
             packList.querySelectorAll(".pack-btn").forEach((b) => {
               b.style.borderColor = "#e2e8f0";
               b.style.background = "#fff";
             });
             btn.style.borderColor = "#6d28d9";
             btn.style.background = "#f5f3ff";
-            pickedPack.textContent = `সিলেক্টেড: ${selectedPack.name} — ${selectedPack.price}`;
+            pickedPack.textContent = `সিলেক্টেড: ${selectedPack.name} — ${selectedPriceText}`;
             nagadResult.style.display = "none";
             uidBox.style.display = "block";
             uidBox.scrollIntoView({ behavior: "smooth" });
@@ -622,14 +651,15 @@
         return;
       }
       const user = getSession();
-      const numericPrice = extractPriceNumber(selectedPack && selectedPack.price);
-      const summaryText = `BD Carding Top Up\nUser: ${user ? user.name + " (" + user.phone + ")" : "Guest"}\nUID: ${currentUid}\nPack: ${selectedPack.name}\nAmount: ${numericPrice} BDT\nNagad: ${NAGAD_NUMBER}\nTrxID: ${trx}`;
+      const amount = getResolvedAmount();
+      const packName = (selectedPack && selectedPack.name) || "Pack";
+      const summaryText = `BD Carding Top Up\nUser: ${user ? user.name + " (" + user.phone + ")" : "Guest"}\nUID: ${currentUid}\nPack: ${packName}\nAmount: ${amount} BDT\nNagad: ${NAGAD_NUMBER}\nTrxID: ${trx}`;
 
       payStatus.style.display = "block";
       payStatus.innerHTML = `
         <div>অর্ডার তথ্য সংরক্ষিত হয়েছে (ম্যানুয়াল ভেরিফিকেশন পেন্ডিং):</div>
-        <div>UID: <strong>${currentUid}</strong> | প্যাক: <strong>${selectedPack.name}</strong></div>
-        <div>টাকা: <strong>৳ ${numericPrice}</strong> | TrxID: <strong>${trx}</strong></div>
+        <div>UID: <strong>${currentUid}</strong> | প্যাক: <strong>${packName}</strong></div>
+        <div>টাকা: <strong>৳ ${amount}</strong> | TrxID: <strong>${trx}</strong></div>
         <button type="button" class="pay-copy-order" id="copy-order-btn">অর্ডার কপি করুন</button>
       `;
 
