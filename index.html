@@ -23,20 +23,18 @@
     }
     .notice span { background: rgba(255,255,255,0.22); padding: 2px 9px; border-radius: 999px; font-size: 10px; }
 
-    /* Empty Swipeable Banner Slots */
+    /* Swipeable Banner Slots */
     .carousel-wrap { margin: 0 14px 14px; }
-    .carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     .carousel::-webkit-scrollbar { display: none; }
     .slide {
       flex: 0 0 100%;
       scroll-snap-align: start;
-      height: 155px;
+      height: 165px;
       border-radius: 16px;
       overflow: hidden;
-      background: linear-gradient(135deg, #1e1b4b, #6d28d9, #ec4899);
+      background: #1e1b4b;
     }
-    .slide:nth-child(2) { background: linear-gradient(135deg, #0f172a, #0284c7, #7c3aed); }
-    .slide:nth-child(3) { background: linear-gradient(135deg, #3b0764, #be185d, #f59e0b); }
     .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .social-row { display: flex; gap: 10px; margin: 0 14px 16px; }
@@ -54,11 +52,10 @@
       box-shadow: 0 4px 12px rgba(76, 29, 149, 0.08);
     }
     .box-top {
-      height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      color: #fef08a; font-weight: 900; background: linear-gradient(145deg, #312e81, #7c3aed, #ec4899);
+      height: 126px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      overflow: hidden; background: #1e1b4b;
     }
-    .box:nth-child(2) .box-top { background: linear-gradient(145deg, #4c1d95, #2563eb, #06b6d4); }
-    .box-top i { font-size: 26px; color: #fff; }
+    .box-top img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .box-label { padding: 10px; font-size: 13px; font-weight: 800; }
 
     .bottom-nav {
@@ -81,12 +78,11 @@
     <div id="notice-text"></div>
   </div>
 
-  <!-- খালি ব্যানার স্লট: পরে এখানে <img> বসালেই ফিট হয়ে যাবে -->
+  <!-- সোয়াইপ ব্যানার স্লাইডার -->
   <div class="carousel-wrap">
     <div class="carousel" id="banner-carousel">
-      <div class="slide" id="banner-1"></div>
-      <div class="slide" id="banner-2"></div>
-      <div class="slide" id="banner-3"></div>
+      <div class="slide" id="banner-1"><img src="./banner1.jpg" alt="BD Carding Top Up Banner" /></div>
+      <div class="slide" id="banner-2"><img src="./banner2.jpg" alt="Carding Diamond Offer Banner" /></div>
     </div>
   </div>
 
@@ -98,11 +94,11 @@
   <div class="section-title">REGULAR GAME TOPUP</div>
   <div class="grid-2">
     <div class="box" data-box="uid">
-      <div class="box-top"><i class="fas fa-gem"></i></div>
+      <div class="box-top"><img src="./uid-box.jpg" alt="UID Topup" /></div>
       <div class="box-label">UID TOPUP</div>
     </div>
     <div class="box" data-box="membership">
-      <div class="box-top"><i class="fas fa-crown"></i></div>
+      <div class="box-top"><img src="./member-box.jpg" alt="Weekly Monthly Membership" /></div>
       <div class="box-label">WEEKLY / MONTHLY</div>
     </div>
   </div>
@@ -112,8 +108,7 @@
     <div><i class="fas fa-th-large"></i>TopUp</div>
     <div><i class="fas fa-user"></i>Login</div>
   </nav>
-</body>
-</html>
+
   <section id="pack-view" style="display:none; margin:16px 14px; background:#fff; border-radius:16px; padding:16px; box-shadow:0 4px 14px rgba(76,29,149,0.08);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
       <div style="display:flex; align-items:center; gap:8px;">
@@ -199,3 +194,5 @@
       packView.style.display = "none";
     });
   </script>
+</body>
+</html>
