@@ -3,560 +3,114 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BD Carding Top Up — Nagad UID TopUp</title>
-  <meta name="description" content="BD Carding Top Up — Free Fire UID TopUp with Nagad payment, diamond packages, and instant order submission." />
-  <meta property="og:title" content="BD Carding Top Up" />
-  <meta property="og:description" content="BD Carding Top Up — Nagad UID TopUp store." />
-  <meta property="og:type" content="website" />
+  <title>BD Carding Top Up</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      padding: 16px;
-      background: #0f172a;
-      color: #0f172a;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f3effc; color: #1d192b; padding-bottom: 78px; }
+
+    .header {
+      background: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(80, 45, 160, 0.08); position: sticky; top: 0; z-index: 50;
     }
-    .app {
-      width: 100%;
-      max-width: 480px;
-      background: #ffffff;
+    .brand { font-weight: 900; font-size: 16px; color: #161226; }
+    .brand span { background: linear-gradient(90deg, #6d28d9, #ec4899); color: #fff; padding: 2px 7px; border-radius: 6px; font-size: 10px; margin-left: 4px; }
+    .login-btn { background: #6d28d9; color: #fff; border: none; padding: 8px 14px; border-radius: 9px; font-weight: 700; font-size: 12px; cursor: pointer; }
+
+    .notice {
+      margin: 12px 14px; padding: 9px 14px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 700;
+      background: linear-gradient(90deg, #5b21b6, #9333ea, #db2777); display: flex; gap: 10px; align-items: center;
+    }
+    .notice span { background: rgba(255,255,255,0.22); padding: 2px 9px; border-radius: 999px; font-size: 10px; }
+
+    /* Empty Swipeable Banner Slots */
+    .carousel-wrap { margin: 0 14px 14px; }
+    .carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .carousel::-webkit-scrollbar { display: none; }
+    .slide {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      height: 155px;
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
-      align-self: flex-start;
+      background: linear-gradient(135deg, #1e1b4b, #6d28d9, #ec4899);
     }
-    .topbar {
-      background: linear-gradient(135deg, #312e81, #6d28d9);
-      color: #fff;
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .topbar h1 { margin: 0; font-size: 18px; }
-    .topbar .right { display: flex; gap: 8px; align-items: center; font-size: 12px; }
-    .pill-btn {
-      background: rgba(255,255,255,0.18);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.3);
-      padding: 5px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .content { padding: 18px; }
+    .slide:nth-child(2) { background: linear-gradient(135deg, #0f172a, #0284c7, #7c3aed); }
+    .slide:nth-child(3) { background: linear-gradient(135deg, #3b0764, #be185d, #f59e0b); }
+    .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* Auth */
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .auth-tab {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
-      font-weight: 700;
-      cursor: pointer;
+    .social-row { display: flex; gap: 10px; margin: 0 14px 16px; }
+    .social-btn {
+      flex: 1; border: none; color: #fff; padding: 12px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: default; font-weight: 800;
     }
-    .auth-tab.active { background: #312e81; color: #fff; border-color: #312e81; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
-    input {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1.5px solid #cbd5e1;
-      font-size: 15px;
-      outline: none;
-    }
-    input:focus { border-color: #6d28d9; }
-    .btn-primary {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #312e81, #6d28d9);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-google {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1.5px solid #cbd5e1;
-      background: #fff;
-      color: #0f172a;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-bottom: 12px;
-    }
-    .divider { text-align: center; color: #64748b; font-size: 12px; margin: 10px 0 14px; }
-    .msg-err { color: #b91c1c; font-size: 13px; margin-top: 8px; }
+    .social-btn.wa { background: linear-gradient(135deg, #16a34a, #059669); }
+    .social-btn.tg { background: linear-gradient(135deg, #0284c7, #4f46e5); }
 
-    /* Home & Packs */
-    .mode-card {
-      border: 2px solid #6d28d9;
-      background: linear-gradient(135deg, #eef2ff, #fae8ff);
-      border-radius: 14px;
-      padding: 15px 16px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
+    .section-title { margin: 0 14px 10px; font-size: 15px; font-weight: 900; border-left: 4px solid #7c3aed; padding-left: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 14px; }
+    .box {
+      background: #fff; border-radius: 14px; overflow: hidden; text-align: center; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(76, 29, 149, 0.08);
     }
-    .mode-card strong { font-size: 16px; color: #1e1b4b; display: block; }
-    .mode-card span { font-size: 13px; color: #5b21b6; }
+    .box-top {
+      height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      color: #fef08a; font-weight: 900; background: linear-gradient(145deg, #312e81, #7c3aed, #ec4899);
+    }
+    .box:nth-child(2) .box-top { background: linear-gradient(145deg, #4c1d95, #2563eb, #06b6d4); }
+    .box-top i { font-size: 26px; color: #fff; }
+    .box-label { padding: 10px; font-size: 13px; font-weight: 800; }
 
-    .limit-note {
-      background: #fef3c7;
-      border: 1px solid #f59e0b;
-      color: #78350f;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 14px;
-      line-height: 1.5;
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; justify-content: space-around;
+      padding: 10px 0; box-shadow: 0 -2px 12px rgba(0,0,0,0.08); font-size: 11px; font-weight: 700; color: #64748b;
     }
-
-    .packs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .pack {
-      border-radius: 12px;
-      padding: 13px 10px;
-      text-align: center;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .pack:hover { transform: translateY(-2px); }
-    .pack .gem {
-      display: block;
-      font-size: 15px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .pack .price {
-      margin-top: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #312e81;
-      background: rgba(255, 255, 255, 0.78);
-      padding: 3px 8px;
-      border-radius: 999px;
-      display: inline-block;
-    }
-    .pack.active {
-      border-color: #111827;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
-    }
-
-    .c0 { background: linear-gradient(135deg, #e0f2fe, #bae6fd); }
-    .c1 { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); }
-    .c2 { background: linear-gradient(135deg, #dcfce7, #bbf7d0); }
-    .c3 { background: linear-gradient(135deg, #fef9c3, #fef08a); }
-    .c4 { background: linear-gradient(135deg, #ffe4e6, #fecdd3); }
-    .c5 { background: linear-gradient(135deg, #ffedd5, #fed7aa); }
-
-    .nagad-only-banner {
-      border: 2px solid #dc2626;
-      background: #fef2f2;
-      color: #b91c1c;
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-      font-weight: 800;
-      margin: 10px 0 14px;
-    }
-
-    /* Nagad Gateway */
-    .nagad-box {
-      background: #b91c1c;
-      color: #ffffff;
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .amount-bar {
-      background: #f8fafc;
-      color: #0f172a;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 18px;
-      margin-bottom: 14px;
-    }
-    .nagad-box label { display: block; text-align: center; font-weight: 700; margin-bottom: 6px; }
-    .nagad-box input { background: #fff; color: #0f172a; margin-bottom: 14px; }
-    .nagad-box ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.8; }
-    .num-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(0,0,0,0.25);
-      padding: 4px 10px;
-      border-radius: 8px;
-      margin-top: 4px;
-    }
-    .copy-btn {
-      background: #fff;
-      color: #b91c1c;
-      border: none;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 12px;
-    }
-    .btn-verify {
-      margin-top: 16px;
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 10px;
-      background: #111827;
-      color: #fff;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .pending-card {
-      background: #fffbeb;
-      border: 1.5px solid #f59e0b;
-      border-radius: 12px;
-      padding: 16px;
-      line-height: 1.7;
-      font-size: 14px;
-    }
-    .btn-wa {
-      display: block;
-      margin-top: 12px;
-      text-align: center;
-      padding: 12px;
-      background: #16a34a;
-      color: #fff;
-      text-decoration: none;
-      border-radius: 10px;
-      font-weight: 700;
-    }
-    .hidden { display: none; }
+    .bottom-nav div { text-align: center; cursor: pointer; }
+    .bottom-nav i { display: block; font-size: 18px; margin-bottom: 2px; }
+    .bottom-nav .active { color: #7c3aed; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <h1 id="brandTitle">BD Carding Top Up</h1>
-      <div class="right">
-        <span id="userBadge" class="hidden"></span>
-        <button id="logoutBtn" class="pill-btn hidden" onclick="logout()">Logout</button>
-      </div>
-    </div>
+  <header class="header">
+    <div class="brand">BD CARDING <span>TOP UP</span></div>
+    <button class="login-btn" id="header-login-btn">Login</button>
+  </header>
 
-    <div class="content">
-      <!-- 1. AUTH SCREEN -->
-      <div id="authScreen">
-        <button class="btn-google" onclick="googleLoginDemo()">G সরাসরি Google দিয়ে লগইন করুন</button>
-        <div class="divider">অথবা</div>
+  <div class="notice">
+    <span>NOTICE</span>
+    <div id="notice-text"></div>
+  </div>
 
-        <div class="auth-tabs">
-          <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Login</button>
-          <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Sign Up</button>
-        </div>
-
-        <div id="loginForm">
-          <div class="field">
-            <label>Gmail বা Username</label>
-            <input id="loginId" type="text" placeholder="example@gmail.com বা username" />
-          </div>
-          <div class="field">
-            <label>Password</label>
-            <input id="loginPass" type="password" placeholder="পাসওয়ার্ড লিখুন" />
-          </div>
-          <button class="btn-primary" onclick="doLogin()">Login করুন</button>
-        </div>
-
-        <div id="signupForm" class="hidden">
-          <div class="field">
-            <label>Gmail</label>
-            <input id="regEmail" type="email" placeholder="yourname@gmail.com" />
-          </div>
-          <div class="field">
-            <label>Username</label>
-            <input id="regUser" type="text" placeholder="যেমন: gamer_bd" />
-          </div>
-          <div class="field">
-            <label>Password</label>
-            <input id="regPass1" type="password" placeholder="পাসওয়ার্ড দিন" />
-          </div>
-          <div class="field">
-            <label>Confirm Password</label>
-            <input id="regPass2" type="password" placeholder="আবার একই পাসওয়ার্ড দিন" />
-          </div>
-          <button class="btn-primary" onclick="doSignup()">Account তৈরি করুন</button>
-        </div>
-
-        <div id="authErr" class="msg-err"></div>
-      </div>
-
-      <!-- 2. STORE SCREEN -->
-      <div id="storeScreen" class="hidden">
-        <div class="mode-card" onclick="togglePackList()">
-          <div>
-            <strong>UID TopUp</strong>
-            <span>প্যাকেজ লিস্ট দেখতে ক্লিক করুন</span>
-          </div>
-          <span id="toggleArrow">▼</span>
-        </div>
-
-        <div class="limit-note">
-          ⚠️ একটি অ্যাকাউন্টে মাসে সর্বোচ্চ একবার কার্ডিং ডায়মন্ড নেওয়া যাবে। UID ভুল দিলে কর্তৃপক্ষ দায়ী নয়।
-        </div>
-
-        <div id="packSection">
-          <div class="packs" id="packList"></div>
-
-          <div class="field">
-            <label>UID দিন</label>
-            <input id="uidInput" type="text" inputmode="numeric" placeholder="যেমন: 561896132" />
-          </div>
-
-          <div class="nagad-only-banner">পেমেন্ট মেথড: Nagad (01787322043)</div>
-
-          <button class="btn-primary" onclick="openCheckout()">Buy Now</button>
-        </div>
-      </div>
-
-      <!-- 3. NAGAD PAYMENT SCREEN -->
-      <div id="nagadScreen" class="hidden">
-        <button class="pill-btn" style="color:#0f172a;border-color:#cbd5e1;margin-bottom:12px;" onclick="backToStore()">← ফিরে যান</button>
-        <div class="amount-bar">৳ <span id="checkoutAmount">0</span></div>
-
-        <div class="nagad-box">
-          <label>ট্রানজেকশন আইডি দিন</label>
-          <input id="trxInput" type="text" placeholder="ট্রানজেকশন আইডি দিন" />
-
-          <ul>
-            <li>*167# ডায়াল করে আপনার NAGAD মোবাইল মেনুতে যান অথবা NAGAD অ্যাপে যান।</li>
-            <li>Send Money -এ ক্লিক করুন।</li>
-            <li>
-              এই নম্বরে টাকা পাঠান:
-              <div class="num-chip">
-                <strong id="nagadNumberDisplay">01787322043</strong>
-                <button class="copy-btn" type="button" onclick="copyNagad()">কপি</button>
-              </div>
-            </li>
-            <li>টাকার পরিমাণ: <strong id="nagadAmountText">0</strong></li>
-            <li>নিশ্চিত করে এখন আপনার NAGAD মোবাইল মেনু PIN লিখুন।</li>
-            <li>টাকা পাঠান এবং ট্রানজেকশন আইডি কপি করুন।</li>
-            <li>ট্রানজেকশন আইডি লিখে ভেরিফাই চাপুন।</li>
-          </ul>
-
-          <button class="btn-verify" type="button" onclick="verifyOrder()">ভেরিফাই</button>
-        </div>
-      </div>
-
-      <!-- 4. PENDING RECEIPT SCREEN -->
-      <div id="pendingScreen" class="hidden">
-        <div class="pending-card" id="pendingSummary"></div>
-        <a id="waOrderLink" class="btn-wa" target="_blank" rel="noopener">WhatsApp-এ অর্ডার পাঠান</a>
-        <button class="btn-primary" style="margin-top:10px;" onclick="backToStore()">নতুন অর্ডার করুন</button>
-      </div>
+  <!-- খালি ব্যানার স্লট: পরে এখানে <img> বসালেই ফিট হয়ে যাবে -->
+  <div class="carousel-wrap">
+    <div class="carousel" id="banner-carousel">
+      <div class="slide" id="banner-1"></div>
+      <div class="slide" id="banner-2"></div>
+      <div class="slide" id="banner-3"></div>
     </div>
   </div>
 
-  <script>
-    const CONFIG = {
-      brandName: "BD Carding Top Up",
-      nagadNumber: "01787322043",
-      whatsappNumber: "8801787322043",
-      packs: [
-        { diamonds: "3,350", price: 520 },
-        { diamonds: "4,125", price: 610 },
-        { diamonds: "4,900", price: 720 },
-        { diamonds: "5,750", price: 840 },
-        { diamonds: "6,425", price: 930 },
-        { diamonds: "7,200", price: 1040 },
-        { diamonds: "7,875", price: 1120 },
-        { diamonds: "8,650", price: 1230 },
-        { diamonds: "9,400", price: 1320 },
-        { diamonds: "10,125", price: 1410 },
-        { diamonds: "10,700", price: 1540 },
-        { diamonds: "14,300", price: 2050 },
-        { diamonds: "17,550", price: 2530 },
-        { diamonds: "19,750", price: 3080 },
-        { diamonds: "25,500", price: 4120 },
-        { diamonds: "31,000", price: 5100 }
-      ]
-    };
+  <div class="social-row">
+    <button type="button" class="social-btn wa" onclick="event.preventDefault();"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+    <button type="button" class="social-btn tg" onclick="event.preventDefault();"><i class="fab fa-telegram-plane"></i> Telegram</button>
+  </div>
 
-    document.getElementById("brandTitle").textContent = CONFIG.brandName;
-    document.getElementById("nagadNumberDisplay").textContent = CONFIG.nagadNumber;
+  <div class="section-title">REGULAR GAME TOPUP</div>
+  <div class="grid-2">
+    <div class="box" data-box="uid">
+      <div class="box-top"><i class="fas fa-gem"></i></div>
+      <div class="box-label">UID TOPUP</div>
+    </div>
+    <div class="box" data-box="membership">
+      <div class="box-top"><i class="fas fa-crown"></i></div>
+      <div class="box-label">WEEKLY / MONTHLY</div>
+    </div>
+  </div>
 
-    let currentUser = null;
-    let selectedPack = CONFIG.packs[0];
-
-    function showScreen(id) {
-      ["authScreen", "storeScreen", "nagadScreen", "pendingScreen"].forEach(s => {
-        document.getElementById(s).classList.toggle("hidden", s !== id);
-      });
-    }
-
-    function setUserHeader(label) {
-      currentUser = label;
-      const badge = document.getElementById("userBadge");
-      const logoutBtn = document.getElementById("logoutBtn");
-      if (label) {
-        badge.textContent = label;
-        badge.classList.remove("hidden");
-        logoutBtn.classList.remove("hidden");
-      } else {
-        badge.classList.add("hidden");
-        logoutBtn.classList.add("hidden");
-      }
-    }
-
-    function switchAuthTab(mode) {
-      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
-      document.getElementById("tabSignup").classList.toggle("active", mode === "signup");
-      document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
-      document.getElementById("signupForm").classList.toggle("hidden", mode !== "signup");
-      document.getElementById("authErr").textContent = "";
-    }
-
-    function googleLoginDemo() {
-      setUserHeader("Google User");
-      renderPacks();
-      showScreen("storeScreen");
-    }
-
-    function doSignup() {
-      const email = document.getElementById("regEmail").value.trim();
-      const user = document.getElementById("regUser").value.trim();
-      const p1 = document.getElementById("regPass1").value;
-      const p2 = document.getElementById("regPass2").value;
-      const err = document.getElementById("authErr");
-
-      if (!email || !user || p1.length < 4) return (err.textContent = "সব ঘর ঠিকমতো পূরণ করুন (পাসওয়ার্ড কমপক্ষে ৪ অক্ষর)।");
-      if (p1 !== p2) return (err.textContent = "দুইটা পাসওয়ার্ড এক হতে হবে।");
-
-      localStorage.setItem("demo_user", JSON.stringify({ email, user, pass: p1 }));
-      setUserHeader(user);
-      renderPacks();
-      showScreen("storeScreen");
-    }
-
-    function doLogin() {
-      const id = document.getElementById("loginId").value.trim();
-      const pass = document.getElementById("loginPass").value;
-      const err = document.getElementById("authErr");
-      const saved = JSON.parse(localStorage.getItem("demo_user") || "null");
-
-      if (!id || !pass) return (err.textContent = "Gmail/Username ও Password দিন।");
-      if (saved && (id === saved.email || id === saved.user) && pass === saved.pass) {
-        setUserHeader(saved.user);
-        renderPacks();
-        showScreen("storeScreen");
-      } else {
-        err.textContent = "অ্যাকাউন্ট মেলেনি—আগে Sign Up করুন বা Google দিয়ে লগইন করুন।";
-      }
-    }
-
-    function logout() {
-      setUserHeader(null);
-      showScreen("authScreen");
-    }
-
-    function togglePackList() {
-      const sec = document.getElementById("packSection");
-      const isHidden = sec.classList.toggle("hidden");
-      document.getElementById("toggleArrow").textContent = isHidden ? "▶" : "▼";
-    }
-
-    function renderPacks() {
-      const list = document.getElementById("packList");
-      list.innerHTML = "";
-      selectedPack = CONFIG.packs[0];
-
-      CONFIG.packs.forEach((p, i) => {
-        const div = document.createElement("div");
-        div.className = `pack c${i % 6}` + (i === 0 ? " active" : "");
-        div.innerHTML = `
-          <span class="gem">💎 ${p.diamonds}</span>
-          <span class="price">৳ ${p.price.toLocaleString("en-US")}</span>
-        `;
-        div.onclick = () => {
-          document.querySelectorAll(".pack").forEach(el => el.classList.remove("active"));
-          div.classList.add("active");
-          selectedPack = p;
-        };
-        list.appendChild(div);
-      });
-    }
-
-    function openCheckout() {
-      const uid = document.getElementById("uidInput").value.trim();
-      if (!/^\d{6,13}$/.test(uid)) return alert("সঠিক UID দিন।");
-
-      document.getElementById("checkoutAmount").textContent = selectedPack.price.toLocaleString("en-US");
-      document.getElementById("nagadAmountText").textContent = selectedPack.price.toLocaleString("en-US");
-      document.getElementById("trxInput").value = "";
-      showScreen("nagadScreen");
-    }
-
-    function backToStore() {
-      showScreen("storeScreen");
-    }
-
-    function copyNagad() {
-      navigator.clipboard.writeText(CONFIG.nagadNumber);
-      alert("Nagad নাম্বার কপি হয়েছে: " + CONFIG.nagadNumber);
-    }
-
-    function verifyOrder() {
-      const trx = document.getElementById("trxInput").value.trim();
-      const uid = document.getElementById("uidInput").value.trim();
-      if (trx.length < 6) return alert("সঠিক Transaction ID দিন।");
-
-      const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
-      const packLabel = `${selectedPack.diamonds} Diamond`;
-
-      const orders = JSON.parse(localStorage.getItem("demo_orders") || "[]");
-      orders.unshift({
-        orderId,
-        user: currentUser,
-        uid,
-        pack: packLabel,
-        amount: selectedPack.price,
-        payment: "Nagad",
-        trx,
-        status: "Pending"
-      });
-      localStorage.setItem("demo_orders", JSON.stringify(orders));
-
-      document.getElementById("pendingSummary").innerHTML = `
-        <strong>স্ট্যাটাস: Pending</strong><br>
-        Order ID: <strong>${orderId}</strong><br>
-        UID: <strong>${uid}</strong><br>
-        প্যাকেজ: 💎 ${packLabel} (৳${selectedPack.price})<br>
-        পেমেন্ট: Nagad (${CONFIG.nagadNumber})<br>
-        TrxID: <strong>${trx}</strong>
-      `;
-
-      const text = `নতুন Nagad অর্ডার — ${CONFIG.brandName}\nOrder: ${orderId}\nUser: ${currentUser}\nUID: ${uid}\nPack: ${packLabel} (৳${selectedPack.price})\nTrxID: ${trx}`;
-      document.getElementById("waOrderLink").href =
-        `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
-
-      showScreen("pendingScreen");
-    }
-  </script>
+  <nav class="bottom-nav">
+    <div class="active"><i class="fas fa-home"></i>Home</div>
+    <div><i class="fas fa-th-large"></i>TopUp</div>
+    <div><i class="fas fa-user"></i>Login</div>
+  </nav>
 </body>
 </html>
